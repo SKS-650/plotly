@@ -131,7 +131,7 @@ The top-down styling cascade (template → layout → trace → annotation); tem
 Hover tooltips from `hover_data`/`labels` up to `hovertemplate` + `customdata`; `hovermode="x unified"`; dropdown and button menus using `restyle` (trace properties) vs `relayout` (layout properties), built on the pre-loaded-traces visibility pattern; animation both the px way (`animation_frame`, fixed axis ranges) and by hand (`go.Frame` lists + sliders); the `config` dict for mode-bar control.
 
 ### 12 — Export and the capstone
-The export matrix (HTML, JSON snippet/full document, static images) with `include_plotlyjs` trade-offs and an exact JSON round-trip; then the capstone workflow: load `data/sales.csv` → pandas aggregation → a four-panel mixed-type subplot dashboard with house template, annotation, unified hover, and a region dropdown → exported interactive HTML plus its saved spec.
+The export matrix (HTML, JSON snippet/full document, static images) with `include_plotlyjs` trade-offs and an exact JSON round-trip; then the capstone workflow in a **Nepali retail context** (NPR revenue, Bikram Sambat months, seven provinces): load `data/sales.csv` → pandas aggregation with an ordered Nepali-month categorical → a four-panel mixed-type subplot dashboard with house template, annotation, unified hover, and a province dropdown → exported interactive HTML plus its saved spec.
 
 ---
 
@@ -154,7 +154,7 @@ Plotly/
 │   └── 12_export_and_capstone.ipynb
 │
 ├── data/
-│   └── sales.csv            ← synthetic dataset: 144 rows, 12 months × 4 regions × 3 categories
+│   └── sales.csv            ← Nepali retail dataset: 252 rows = 12 BS months × 7 provinces × 3 categories
 │
 ├── output/                  ← lesson exports (gitignored, regenerated on demand)
 │   ├── capstone_dashboard.html      ← the finished capstone artefact
@@ -162,6 +162,7 @@ Plotly/
 │   └── lesson*.html / *.json        ← per-lesson export demos
 │
 ├── scripts/
+│   ├── make_sales_data.py   ← regenerates data/sales.csv (Nepali context, seeded)
 │   ├── build_notebooks.py   ← lessons/*.md  ➜  notebooks/*.ipynb
 │   └── verify_notebooks.py  ← executes every code cell headlessly
 │
@@ -197,6 +198,12 @@ Then simply run the cells top to bottom. Paths resolve whether the kernel's work
 
 ```powershell
 python scripts\build_notebooks.py
+```
+
+### Regenerate the Nepali sales dataset
+
+```powershell
+python scripts\make_sales_data.py    # seeded: same 252 rows every run
 ```
 
 ### Prove every example still runs
@@ -250,17 +257,19 @@ Three rules keep this loop clean:
 | `gapminder` | bundled | country/year panels · `lifeExp, pop, gdpPercap, iso_alpha` | lessons 04, 08, 11 |
 | `stocks` | bundled | tidy dates, one price column per ticker | lessons 09, 11 |
 | `medals_long` | bundled | nation / medal / count | lesson 02 |
-| `sales.csv` | `data/` (this repo) | 144 rows · see schema below | lesson 12 (capstone) |
+| `sales.csv` | `scripts/make_sales_data.py` (this repo, seeded RNG) | 252 rows · Nepali context, see schema below | lesson 12 (capstone) |
 
-**`data/sales.csv` schema**
+**`data/sales.csv` schema — Nepali retail context**
 
 | Column | Type | Description |
 |---|---|---|
-| `month` | date (first of month) | Jan–Dec 2024, stored as `YYYY-MM-01` |
-| `region` | category | `North`, `South`, `East`, `West` |
+| `month` | category | Bikram Sambat month name, one of `Baisakh, Jestha, Ashadh, Shrawan, Bhadra, Ashwin, Kartik, Mangsir, Poush, Magh, Falgun, Chaitra` |
+| `region` | category | Nepali province: `Koshi, Madhesh, Bagmati, Gandaki, Lumbini, Karnali, Sudurpashchim` |
 | `category` | category | `Electronics`, `Clothing`, `Home` |
-| `revenue` | integer | monthly revenue for that region/category |
-| `units` | integer | units sold for that region/category |
+| `revenue` | integer | monthly revenue in **NPR**, rounded to the nearest '000 |
+| `units` | integer | units sold for that province/category |
+
+Baked-in realism, so the capstone charts *tell a story*: Dashain drives an `Ashwin` revenue peak (~1.35×), Tihar follows in `Kartik` (~1.28×), the monsoon softens `Ashadh`–`Shrawan`, and Bagmati (Kathmandu valley) carries the largest provincial weight (~1.30×). Regenerate the file any time with `python scripts\make_sales_data.py`.
 
 ---
 
@@ -282,7 +291,7 @@ Three rules keep this loop clean:
 
 | File | Produced by | What it demonstrates |
 |---|---|---|
-| `capstone_dashboard.html` | lesson 12 | themed 4-panel dashboard with dropdown, CDN-loaded plotly.js |
+| `capstone_dashboard.html` | lesson 12 | themed 4-panel Nepal sales dashboard with province dropdown, CDN-loaded plotly.js |
 | `capstone_spec.json` | lesson 12 | the dashboard's exact figure JSON (round-trippable) |
 | `lesson01_scatter.html` / `.json` | lesson 01 | first self-contained HTML export + JSON spec |
 | `lesson11_slider.html` | lesson 11 | hand-built frames with slider + custom mode-bar config |
